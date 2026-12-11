@@ -32,11 +32,11 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
+  // The condition lives inside AnimatePresence so the exit animation can play on close.
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 xs:p-4 sm:p-6 md:p-10 overflow-y-auto">
+      {isOpen && (
+      <div key="resume-modal" className="fixed inset-0 z-50 flex items-center justify-center p-3 xs:p-4 sm:p-6 md:p-10 overflow-y-auto">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -290,6 +290,7 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
           </div>
         </motion.div>
       </div>
+      )}
     </AnimatePresence>
   );
 }
