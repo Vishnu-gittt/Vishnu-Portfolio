@@ -4,18 +4,33 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Linkedin, Github, Send, CheckCircle2, MapPin } from "lucide-react";
 
+const CONTACT_EMAIL = "vishnuvarthan6074@gmail.com";
+const MAX_NAME = 100;
+const MAX_EMAIL = 254;
+const MAX_MESSAGE = 2000;
+
 export default function ContactSection() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
 
+  // There is no backend: the form hands the message to the visitor's own email client.
+  // Every value is URI-encoded, so user input can't inject extra mailto headers (cc/bcc).
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
+    const name = formData.name.trim().slice(0, MAX_NAME);
+    const email = formData.email.trim().slice(0, MAX_EMAIL);
+    const message = formData.message.trim().slice(0, MAX_MESSAGE);
+    if (!name || !email || !message) return;
+
+    const subject = `Portfolio enquiry from ${name}`;
+    const body = `${message}\n\n—\n${name}\n${email}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+
     setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({ name: "", email: "", message: "" });
-    }, 5000);
+    // Keep the visitor's text in the form in case their email client didn't open.
+    setTimeout(() => setSubmitted(false), 8000);
   };
 
   return (
@@ -146,21 +161,30 @@ export default function ContactSection() {
               >
                 <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12 text-editorial-accent mx-auto" />
                 <h4 className="text-xl sm:text-2xl font-display font-bold uppercase text-editorial-text">
-                  MESSAGE SENT
+                  ALMOST THERE
                 </h4>
                 <p className="text-xs sm:text-sm text-editorial-muted">
-                  Thank you for connecting! Vishnu will get back to you shortly.
+                  Your email app should now open with the message ready — just press send.
+                  If it didn&apos;t open, email{" "}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="underline hover:text-editorial-text">
+                    {CONTACT_EMAIL}
+                  </a>{" "}
+                  directly.
                 </p>
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   <div className="space-y-1.5 sm:space-y-2">
-                    <label className="text-[11px] xs:text-xs font-mono font-bold uppercase tracking-wider text-editorial-text block">
+                    <label htmlFor="contact-name" className="text-[11px] xs:text-xs font-mono font-bold uppercase tracking-wider text-editorial-text block">
                       YOUR NAME *
                     </label>
                     <input
+                      id="contact-name"
+                      name="name"
                       type="text"
+                      autoComplete="name"
+                      maxLength={MAX_NAME}
                       required
                       placeholder="e.g. Alex Morgan"
                       value={formData.name}
@@ -170,11 +194,15 @@ export default function ContactSection() {
                   </div>
 
                   <div className="space-y-1.5 sm:space-y-2">
-                    <label className="text-[11px] xs:text-xs font-mono font-bold uppercase tracking-wider text-editorial-text block">
+                    <label htmlFor="contact-email" className="text-[11px] xs:text-xs font-mono font-bold uppercase tracking-wider text-editorial-text block">
                       YOUR EMAIL *
                     </label>
                     <input
+                      id="contact-email"
+                      name="email"
                       type="email"
+                      autoComplete="email"
+                      maxLength={MAX_EMAIL}
                       required
                       placeholder="alex@company.com"
                       value={formData.email}
@@ -185,10 +213,13 @@ export default function ContactSection() {
                 </div>
 
                 <div className="space-y-1.5 sm:space-y-2">
-                  <label className="text-[11px] xs:text-xs font-mono font-bold uppercase tracking-wider text-editorial-text block">
+                  <label htmlFor="contact-message" className="text-[11px] xs:text-xs font-mono font-bold uppercase tracking-wider text-editorial-text block">
                     PROJECT INQUIRY / MESSAGE *
                   </label>
                   <textarea
+                    id="contact-message"
+                    name="message"
+                    maxLength={MAX_MESSAGE}
                     required
                     rows={4}
                     placeholder="Tell me about your project, Power BI requirement, AI automation or message..."

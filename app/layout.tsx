@@ -16,13 +16,6 @@ const sansFont = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const displayFont = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "Vishnu Varthan N — Data Science & AI Developer",
   description:
@@ -56,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${displayFont.variable} ${sansFont.variable}`}>
+    <html lang="en" className={sansFont.variable}>
       <body className="font-sans antialiased bg-editorial-bg text-editorial-text selection:bg-editorial-dark selection:text-editorial-bg min-h-screen w-full max-w-full overflow-x-hidden">
         {children}
       </body>

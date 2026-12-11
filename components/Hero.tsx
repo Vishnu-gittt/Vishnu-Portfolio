@@ -5,10 +5,26 @@ import { motion, useScroll, useTransform, useSpring, useMotionValue } from "fram
 import Image from "next/image";
 import { ArrowDownRight, FileText, Sparkles, Cpu, Download } from "lucide-react";
 
+// Walk-in sprite sequence (public/images/walking_frames)
+const FRAME_COUNT = 53;
+const WALK_DURATION_MS = 2250;
+const FRAME_INTERVAL_MS = WALK_DURATION_MS / FRAME_COUNT; // ≈ 42.45ms → one full cycle per walk
+const PRELOAD_TIMEOUT_MS = 1500; // never hold the intro longer than this on slow networks
+const SCROLL_THRESHOLD_PX = 40;
+const SCROLL_STORAGE_KEY = "portfolio_scroll_pos";
+
+const frameSrc = (i: number) =>
+  `/images/walking_frames/frame_${String(i).padStart(3, "0")}.webp`;
+
+// pending  → hydrated, deciding / preloading frames (figure + name hidden, so nothing flashes)
+// walking  → intro playing
+// standing → resting state (also used directly on reload mid-page, deep links, reduced motion)
+type Stage = "pending" | "walking" | "standing";
+
 export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<"walking" | "standing">("standing");
-  const [currentFrame, setCurrentFrame] = useState<number>(0);
+  const walkerImgRef = useRef<HTMLImageElement>(null);
+  const [stage, setStage] = useState<Stage>("pending");
 
   // Scroll Progress across Hero
   const { scrollYProgress } = useScroll({
@@ -39,89 +55,97 @@ export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
   // Stage 1: Walk-in intro animation (Only when loaded fresh at the top of the page)
   // If user refreshes or deep-links to any other section, stage immediately remains 'standing'
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    const readSavedScroll = () => {
+      try {
+        return Number(sessionStorage.getItem(SCROLL_STORAGE_KEY) || "0");
+      } catch {
+        return 0; // storage blocked (private mode / strict privacy settings)
+      }
+    };
 
-    // Synchronously check sessionStorage for last known scroll position (essential for Safari)
-    let savedScroll = 0;
-    try {
-      savedScroll = Number(sessionStorage.getItem("portfolio_scroll_pos") || "0");
-    } catch (e) {}
+    // Skip the intro on reloads mid-page (sessionStorage is essential for Safari),
+    // deep links, and for visitors who ask the OS for reduced motion.
+    const shouldSkipIntro = () =>
+      readSavedScroll() > SCROLL_THRESHOLD_PX ||
+      window.scrollY > SCROLL_THRESHOLD_PX ||
+      Boolean(window.location.hash) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const isScrolledOrHash =
-      savedScroll > 40 ||
-      window.scrollY > 40 ||
-      Boolean(window.location.hash);
-
-    if (isScrolledOrHash) {
+    if (shouldSkipIntro()) {
       setStage("standing");
       return;
     }
 
-    let interval: NodeJS.Timeout | null = null;
-    let timer: NodeJS.Timeout | null = null;
     let cancelled = false;
+    let done = false;
+    let raf = 0;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    let walkTimer: ReturnType<typeof setTimeout> | undefined;
+    let preloadTimer: ReturnType<typeof setTimeout> | undefined;
 
-    // Small rAF tick to let Safari and Chrome complete any asynchronous layout/scroll restoration
-    const raf = requestAnimationFrame(() => {
-      if (cancelled) return;
+    const finish = () => {
+      done = true;
+      clearInterval(interval);
+      clearTimeout(walkTimer);
+      setStage("standing");
+    };
 
-      let postRafSavedScroll = 0;
-      try {
-        postRafSavedScroll = Number(sessionStorage.getItem("portfolio_scroll_pos") || "0");
-      } catch (e) {}
-
-      if (postRafSavedScroll > 40 || window.scrollY > 40 || Boolean(window.location.hash)) {
-        setStage("standing");
-        return;
-      }
+    const startWalk = () => {
+      if (cancelled || done) return;
+      // Re-check after the browser has finished any async scroll restoration
+      if (shouldSkipIntro()) return finish();
 
       setStage("walking");
 
-      // 1. Instant preload of all frames in background memory
-      for (let i = 0; i < 53; i++) {
-        const img = new window.Image();
-        img.src = `/images/walking_frames/frame_${String(i).padStart(3, "0")}.webp`;
-      }
-
-      // 2. Exact frame interval (42.45ms)
+      // Swap frames on the <img> directly instead of via React state,
+      // so the whole Hero isn't re-rendered ~24 times per second.
+      let frame = 0;
       interval = setInterval(() => {
-        setCurrentFrame((prev) => (prev + 1) % 53);
-      }, 42.45);
+        frame = (frame + 1) % FRAME_COUNT;
+        if (walkerImgRef.current) walkerImgRef.current.src = frameSrc(frame);
+      }, FRAME_INTERVAL_MS);
 
-      // 3. Stage transition timer
-      timer = setTimeout(() => {
-        setStage("standing");
-        if (interval) clearInterval(interval);
-      }, 2250);
+      walkTimer = setTimeout(finish, WALK_DURATION_MS);
+    };
+
+    // Decode every frame before walking so the sequence never flickers or shows blanks,
+    // but cap the wait so a slow connection still gets the intro promptly.
+    const preloaded = Promise.all(
+      Array.from({ length: FRAME_COUNT }, (_, i) => {
+        const img = new window.Image();
+        img.src = frameSrc(i);
+        return img.decode().catch(() => undefined);
+      })
+    );
+    const timeout = new Promise<void>((resolve) => {
+      preloadTimer = setTimeout(resolve, PRELOAD_TIMEOUT_MS);
+    });
+    Promise.race([preloaded, timeout]).then(() => {
+      if (!cancelled) raf = requestAnimationFrame(startWalk);
     });
 
-    // 4. Snap to standing immediately if user scrolls while walking intro is active
+    // Snap to standing immediately if the user scrolls during the intro
     const handleScrollSnap = () => {
-      if (window.scrollY > 40) {
-        setStage("standing");
-        if (interval) clearInterval(interval);
-        if (timer) clearTimeout(timer);
-      }
+      if (!done && window.scrollY > SCROLL_THRESHOLD_PX) finish();
     };
     window.addEventListener("scroll", handleScrollSnap, { passive: true });
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
-      if (interval) clearInterval(interval);
-      if (timer) clearTimeout(timer);
+      clearInterval(interval);
+      clearTimeout(walkTimer);
+      clearTimeout(preloadTimer);
       window.removeEventListener("scroll", handleScrollSnap);
     };
   }, []);
 
   // Continuous scroll tracker to keep sessionStorage updated for instant reload recognition in Safari
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
     const saveScroll = () => {
       try {
-        sessionStorage.setItem("portfolio_scroll_pos", window.scrollY.toString());
-      } catch (e) {}
+        sessionStorage.setItem(SCROLL_STORAGE_KEY, window.scrollY.toString());
+      } catch {}
     };
 
     window.addEventListener("scroll", saveScroll, { passive: true });
@@ -183,11 +207,16 @@ export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
           <motion.div
             initial={false}
             animate={{
-              clipPath: stage === "walking" ? ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] : "inset(0 0% 0 0)",
+              clipPath:
+                stage === "walking"
+                  ? ["inset(0 100% 0 0)", "inset(0 0% 0 0)"]
+                  : stage === "pending"
+                    ? "inset(0 100% 0 0)"
+                    : "inset(0 0% 0 0)",
               x: stage === "walking" ? ["-3%", "0%"] : "0%",
             }}
             transition={{
-              duration: stage === "walking" ? 2.25 : 0,
+              duration: stage === "walking" ? WALK_DURATION_MS / 1000 : 0,
               ease: "linear",
             }}
             className="w-full flex flex-col items-center justify-center gap-2 xs:gap-3 sm:gap-5 md:gap-6"
@@ -215,28 +244,23 @@ export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
           {/* STAGE 1: WALKING VIDEO PASS (Only rendered when stage is walking on fresh top page load) */}
           {stage === "walking" && (
             <motion.div
-              initial={{ x: "-40vw", opacity: 1 }}
-              animate={{
-                x: "30vw",
-                opacity: 1,
-              }}
-              exit={{ opacity: 0 }}
-              transition={{
-                x: { duration: 2.25, ease: "linear" },
-                opacity: { duration: 0.3, ease: "easeInOut" },
-              }}
-              style={{ willChange: "transform", transform: "translateZ(0)" }}
+              initial={{ x: "-40vw" }}
+              animate={{ x: "30vw" }}
+              transition={{ x: { duration: WALK_DURATION_MS / 1000, ease: "linear" } }}
+              style={{ willChange: "transform" }}
               className="absolute bottom-0 w-[180px] xs:w-[220px] sm:w-[300px] md:w-[400px] lg:w-[460px] h-full flex items-end justify-center pointer-events-auto"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- src is swapped imperatively per frame */}
               <img
-                src={`/images/walking_frames/frame_${String(currentFrame).padStart(3, "0")}.webp`}
+                ref={walkerImgRef}
+                src={frameSrc(0)}
                 alt="Vishnu Varthan N walking animation"
                 className="w-full h-full object-contain object-bottom filter drop-shadow-2xl pointer-events-none select-none"
               />
             </motion.div>
           )}
 
-          {/* STAGE 2: DEFAULT STANDING IMAGE (/images/stand.png) SETTLED IN CENTER */}
+          {/* STAGE 2: DEFAULT STANDING IMAGE (/images/stand.webp) SETTLED IN CENTER */}
           <motion.div
             initial={false}
             animate={{
@@ -250,7 +274,7 @@ export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
             className="absolute bottom-0 w-[190px] xs:w-[230px] sm:w-[320px] md:w-[420px] lg:w-[480px] h-full flex items-end justify-center pointer-events-auto"
           >
             <Image
-              src="/images/stand.png"
+              src="/images/stand.webp"
               alt="Vishnu Varthan N standing image"
               fill
               sizes="(max-width: 640px) 230px, (max-width: 1024px) 340px, 480px"
@@ -287,11 +311,11 @@ export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="md:col-span-5 flex flex-col xs:flex-row md:flex-col lg:flex-row gap-3 sm:gap-4 md:justify-end w-full"
+          className="md:col-span-5 flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3 sm:gap-4 md:justify-end w-full"
         >
           <button
             onClick={scrollToProjects}
-            className="w-full xs:w-auto inline-flex items-center justify-center gap-2.5 sm:gap-3 bg-editorial-text text-editorial-bg hover:bg-editorial-accent active:bg-editorial-accent px-6 sm:px-8 py-3.5 sm:py-4 text-xs font-bold tracking-widest uppercase transition-all duration-300 group shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 min-h-[48px]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 sm:gap-3 bg-editorial-text text-editorial-bg hover:bg-editorial-accent active:bg-editorial-accent px-6 sm:px-8 py-3.5 sm:py-4 text-xs font-bold tracking-widest uppercase transition-all duration-300 group shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 min-h-[48px]"
           >
             <span>VIEW PROJECTS</span>
             <ArrowDownRight className="w-4 h-4 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform" />
@@ -300,7 +324,7 @@ export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
           <a
             href="/Vishnu%20Varthan%20N%20-%20Resume.pdf"
             download="Vishnu Varthan N - Resume.pdf"
-            className="w-full xs:w-auto inline-flex items-center justify-center gap-2.5 sm:gap-3 bg-transparent text-editorial-text border border-editorial-text hover:bg-editorial-text hover:text-editorial-bg active:bg-editorial-text active:text-editorial-bg px-6 sm:px-8 py-3.5 sm:py-4 text-xs font-bold tracking-widest uppercase transition-all duration-300 group hover:-translate-y-0.5 active:translate-y-0 min-h-[48px]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 sm:gap-3 bg-transparent text-editorial-text border border-editorial-text hover:bg-editorial-text hover:text-editorial-bg active:bg-editorial-text active:text-editorial-bg px-6 sm:px-8 py-3.5 sm:py-4 text-xs font-bold tracking-widest uppercase transition-all duration-300 group hover:-translate-y-0.5 active:translate-y-0 min-h-[48px]"
           >
             <Download className="w-4 h-4" />
             <span>DOWNLOAD RESUME</span>

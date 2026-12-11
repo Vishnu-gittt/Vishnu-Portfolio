@@ -103,34 +103,34 @@ Automated browser testing was conducted using **Playwright on Google Chrome** ac
 
 ## 4. Screenshot Evidence
 
-Automated Playwright captures are generated and stored in [`public/test_screenshots/`](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/):
+Automated Playwright captures are generated and stored in [`docs/test_screenshots/`](test_screenshots/):
 
 * **Small mobile (320px)**:
-  * Hero view: [small_mobile_hero.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/small_mobile_hero.png)
-  * Menu open: [small_mobile_menu_open.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/small_mobile_menu_open.png)
-  * Full page: [small_mobile_full.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/small_mobile_full.png)
+  * Hero view: [small_mobile_hero.png](test_screenshots/small_mobile_hero.png)
+  * Menu open: [small_mobile_menu_open.png](test_screenshots/small_mobile_menu_open.png)
+  * Full page: [small_mobile_full.png](test_screenshots/small_mobile_full.png)
 * **iPhone SE (375px)**:
-  * Hero view: [iphone_se_hero.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/iphone_se_hero.png)
-  * Menu open: [iphone_se_menu_open.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/iphone_se_menu_open.png)
-  * Full page: [iphone_se_full.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/iphone_se_full.png)
+  * Hero view: [iphone_se_hero.png](test_screenshots/iphone_se_hero.png)
+  * Menu open: [iphone_se_menu_open.png](test_screenshots/iphone_se_menu_open.png)
+  * Full page: [iphone_se_full.png](test_screenshots/iphone_se_full.png)
 * **Standard mobile (390px)**:
-  * Hero view: [standard_mobile_hero.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/standard_mobile_hero.png)
-  * Menu open: [standard_mobile_menu_open.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/standard_mobile_menu_open.png)
-  * Full page: [standard_mobile_full.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/standard_mobile_full.png)
+  * Hero view: [standard_mobile_hero.png](test_screenshots/standard_mobile_hero.png)
+  * Menu open: [standard_mobile_menu_open.png](test_screenshots/standard_mobile_menu_open.png)
+  * Full page: [standard_mobile_full.png](test_screenshots/standard_mobile_full.png)
 * **Large mobile (430px)**:
-  * Hero view: [large_mobile_hero.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/large_mobile_hero.png)
-  * Menu open: [large_mobile_menu_open.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/large_mobile_menu_open.png)
-  * Full page: [large_mobile_full.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/large_mobile_full.png)
+  * Hero view: [large_mobile_hero.png](test_screenshots/large_mobile_hero.png)
+  * Menu open: [large_mobile_menu_open.png](test_screenshots/large_mobile_menu_open.png)
+  * Full page: [large_mobile_full.png](test_screenshots/large_mobile_full.png)
 * **Tablet (768px)**:
-  * Hero view: [tablet_hero.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/tablet_hero.png)
-  * Menu open: [tablet_menu_open.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/tablet_menu_open.png)
-  * Full page: [tablet_full.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/tablet_full.png)
+  * Hero view: [tablet_hero.png](test_screenshots/tablet_hero.png)
+  * Menu open: [tablet_menu_open.png](test_screenshots/tablet_menu_open.png)
+  * Full page: [tablet_full.png](test_screenshots/tablet_full.png)
 * **Laptop (1024px)**:
-  * Hero view: [laptop_hero.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/laptop_hero.png)
-  * Full page: [laptop_full.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/laptop_full.png)
+  * Hero view: [laptop_hero.png](test_screenshots/laptop_hero.png)
+  * Full page: [laptop_full.png](test_screenshots/laptop_full.png)
 * **Desktop (1440px)**:
-  * Hero view: [desktop_hero.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/desktop_hero.png)
-  * Full page: [desktop_full.png](file:///Users/vishnu/Downloads/Portfolio/public/test_screenshots/desktop_full.png)
+  * Hero view: [desktop_hero.png](test_screenshots/desktop_hero.png)
+  * Full page: [desktop_full.png](test_screenshots/desktop_full.png)
 
 ---
 
