@@ -9,6 +9,26 @@ import ProjectModal, { ProjectData } from "./ProjectModal";
 const projects: ProjectData[] = [
   {
     number: "01",
+    id: "healthmate-ai",
+    title: "HEALTHMATE AI",
+    subtitle: "Intelligent Personal Health Information Platform",
+    category: "GENERATIVE AI & HEALTH",
+    description: "An AI-powered health information platform that organises medical records, analyses laboratory reports and retrieves personal health information.",
+    longDescription:
+      "HealthMate AI is an AI-powered personal health information platform designed to organise medical records, analyse laboratory reports, retrieve personal health information and support better-informed conversations with healthcare professionals. It pairs a Next.js frontend with a FastAPI backend and PostgreSQL storage, and uses Retrieval-Augmented Generation over the user's own records with the Gemini API to answer questions grounded in their health data.",
+    technologies: ["Next.js", "FastAPI", "PostgreSQL", "Gemini API", "RAG"],
+    features: [
+      "Centralised organisation of personal medical records",
+      "AI-assisted analysis of laboratory reports",
+      "RAG-powered retrieval of personal health information",
+      "Supports better-informed conversations with healthcare professionals",
+    ],
+    githubUrl: "https://github.com/Vishnu-gittt",
+    imageUrl: "/images/projects/healthmate-ai.webp",
+    imageBg: "bg-gradient-to-br from-sky-100/80 via-stone-200 to-emerald-200/50",
+  },
+  {
+    number: "02",
     id: "rag-codebase",
     title: "RAG CODEBASE",
     subtitle: "Advanced LLM & Multi-Hop Vector Retrieval Framework",
@@ -28,7 +48,7 @@ const projects: ProjectData[] = [
     imageBg: "bg-gradient-to-br from-indigo-100/80 via-stone-200 to-purple-200/50",
   },
   {
-    number: "02",
+    number: "03",
     id: "vishift-ai",
     title: "VISHIFT AI",
     subtitle: "Personalized Intelligent Health & Fitness Application",
@@ -48,7 +68,7 @@ const projects: ProjectData[] = [
     imageBg: "bg-gradient-to-br from-emerald-100/80 via-stone-200 to-teal-200/50",
   },
   {
-    number: "03",
+    number: "04",
     id: "ai-resume-screener",
     title: "AI RESUME SCREENER",
     subtitle: "Automated Candidate Assessment & Semantic Matching Pipeline",
@@ -68,7 +88,7 @@ const projects: ProjectData[] = [
     imageBg: "bg-gradient-to-br from-rose-100/80 via-stone-200 to-amber-200/50",
   },
   {
-    number: "04",
+    number: "05",
     id: "department-datascience-website",
     title: "DEPARTMENT OF DATA SCIENCE WEBSITE",
     subtitle: "Official Academic Department Platform & Resource Hub (DG Vaishnav College)",
@@ -87,7 +107,7 @@ const projects: ProjectData[] = [
     imageBg: "bg-gradient-to-br from-blue-100/80 via-stone-200 to-cyan-200/50",
   },
   {
-    number: "05",
+    number: "06",
     id: "powerbi-business-dashboards",
     title: "POWER BI DASHBOARDS",
     subtitle: "Business Intelligence & Data Visualization Suite",
@@ -106,7 +126,7 @@ const projects: ProjectData[] = [
     imageBg: "bg-gradient-to-br from-amber-100/80 via-stone-200 to-orange-200/60",
   },
   {
-    number: "06",
+    number: "07",
     id: "fragrance-hub-ecommerce",
     title: "FRAGRANCE HUB E-COMMERCE",
     subtitle: "Modern Responsive Online Store Platform",
